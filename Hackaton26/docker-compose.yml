@@ -1,0 +1,27 @@
+# Espacio para alojar Ollama junto a la app.
+# Uso:  docker compose up -d --build
+#       docker compose exec ollama ollama pull qwen2.5:3b
+services:
+  app:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      MODELO: qwen2.5:3b
+      DB_PATH: /app/data/vendi.db
+    volumes: ["vendi_data:/app/data"]
+    depends_on: [ollama]
+  ollama:
+    image: ollama/ollama
+    volumes: ["ollama_models:/root/.ollama"]
+    # Ollama NO tiene autenticación: no se publica el puerto 11434 a internet.
+    # Para usarlo también desde tu PC descomenta la línea (solo en localhost):
+    # ports: ["127.0.0.1:11434:11434"]
+    # GPU NVIDIA (opcional):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+volumes:
+  vendi_data: {}
+  ollama_models: {}
